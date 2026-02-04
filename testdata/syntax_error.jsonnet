@@ -1,0 +1,3 @@
+{
+  invalid: syntax error here
+}
