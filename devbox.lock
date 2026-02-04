@@ -1,6 +1,10 @@
 {
   "lockfile_version": "1",
   "packages": {
+    "github:NixOS/nixpkgs/nixpkgs-unstable": {
+      "last_modified": "2026-01-22T14:30:26Z",
+      "resolved": "github:NixOS/nixpkgs/b579d443b37c9c5373044201ea77604e37e748c8?lastModified=1769092226"
+    },
     "go@latest": {
       "last_modified": "2026-01-23T17:20:52Z",
       "resolved": "github:NixOS/nixpkgs/a1bab9e494f5f4939442a57a58d0449a109593fe#go",
