@@ -50,7 +50,7 @@ func TestMain_Integration(t *testing.T) {
 					metadata: { name: 'myapp' }
 				}`,
 			},
-			args:     []string{"test.jsonnet", "--show"},
+			args:     []string{"--show", "test.jsonnet"},
 			wantExit: 0,
 			checkStdout: func(t *testing.T, stdout string) {
 				if !strings.Contains(stdout, "apiVersion: v1") {

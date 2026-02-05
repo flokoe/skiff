@@ -1,6 +1,10 @@
 package config
 
 import (
+	"bytes"
+	"errors"
+	"io"
+	"strings"
 	"testing"
 )
 
@@ -62,47 +66,7 @@ func TestParse(t *testing.T) {
 			},
 		},
 		{
-			name: "input file with --overwrite",
-			args: []string{"custom.jsonnet", "--overwrite"},
-			want: Config{
-				InputFile: "custom.jsonnet",
-				OutputDir: ".",
-				Overwrite: true,
-				ShowOnly:  false,
-			},
-		},
-		{
-			name: "input and output with --overwrite",
-			args: []string{"custom.jsonnet", "/tmp/output", "--overwrite"},
-			want: Config{
-				InputFile: "custom.jsonnet",
-				OutputDir: "/tmp/output",
-				Overwrite: true,
-				ShowOnly:  false,
-			},
-		},
-		{
-			name: "input file with --show",
-			args: []string{"custom.jsonnet", "--show"},
-			want: Config{
-				InputFile: "custom.jsonnet",
-				OutputDir: ".",
-				Overwrite: false,
-				ShowOnly:  true,
-			},
-		},
-		{
-			name: "input and output with --show (output ignored)",
-			args: []string{"custom.jsonnet", "/tmp/output", "--show"},
-			want: Config{
-				InputFile: "custom.jsonnet",
-				OutputDir: ".",
-				Overwrite: false,
-				ShowOnly:  true,
-			},
-		},
-		{
-			name: "--overwrite before args",
+			name: "--overwrite with input file",
 			args: []string{"--overwrite", "custom.jsonnet"},
 			want: Config{
 				InputFile: "custom.jsonnet",
@@ -112,8 +76,28 @@ func TestParse(t *testing.T) {
 			},
 		},
 		{
-			name: "--show before args",
+			name: "--overwrite with input and output",
+			args: []string{"--overwrite", "custom.jsonnet", "/tmp/output"},
+			want: Config{
+				InputFile: "custom.jsonnet",
+				OutputDir: "/tmp/output",
+				Overwrite: true,
+				ShowOnly:  false,
+			},
+		},
+		{
+			name: "--show with input file",
 			args: []string{"--show", "custom.jsonnet"},
+			want: Config{
+				InputFile: "custom.jsonnet",
+				OutputDir: ".",
+				Overwrite: false,
+				ShowOnly:  true,
+			},
+		},
+		{
+			name: "--show with input and output (output ignored)",
+			args: []string{"--show", "custom.jsonnet", "/tmp/output"},
 			want: Config{
 				InputFile: "custom.jsonnet",
 				OutputDir: ".",
@@ -136,11 +120,16 @@ func TestParse(t *testing.T) {
 				ShowOnly:  true,
 			},
 		},
+		{
+			name:    "unknown flag",
+			args:    []string{"--verbose"},
+			wantErr: true,
+		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			got, err := Parse(tt.args)
+			got, err := Parse(tt.args, io.Discard)
 			if (err != nil) != tt.wantErr {
 				t.Errorf("Parse() error = %v, wantErr %v", err, tt.wantErr)
 				return
@@ -162,5 +151,25 @@ func TestParse(t *testing.T) {
 				t.Errorf("ShowOnly = %v, want %v", got.ShowOnly, tt.want.ShowOnly)
 			}
 		})
+	}
+}
+
+func TestParse_Help(t *testing.T) {
+	var buf bytes.Buffer
+	_, err := Parse([]string{"--help"}, &buf)
+
+	if !errors.Is(err, ErrHelp) {
+		t.Fatalf("expected ErrHelp, got %v", err)
+	}
+
+	output := buf.String()
+	if !strings.Contains(output, "Usage:") {
+		t.Errorf("help output should contain Usage, got %q", output)
+	}
+	if !strings.Contains(output, "-overwrite") {
+		t.Errorf("help output should describe -overwrite flag, got %q", output)
+	}
+	if !strings.Contains(output, "-show") {
+		t.Errorf("help output should describe -show flag, got %q", output)
 	}
 }
