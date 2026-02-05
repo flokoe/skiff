@@ -1,0 +1,8 @@
+{
+  configMap(name):: {
+    apiVersion: 'v1',
+    kind: 'ConfigMap',
+    metadata: { name: name },
+    data: { key: 'value' },
+  },
+}
