@@ -3,6 +3,8 @@ package main
 
 import (
 	"bufio"
+	"errors"
+	"flag"
 	"fmt"
 	"io"
 	"os"
@@ -18,9 +20,11 @@ func main() {
 }
 
 func run(args []string, stdout, stderr io.Writer) int {
-	cfg, err := config.Parse(args)
+	cfg, err := config.Parse(args, stderr)
 	if err != nil {
-		_, _ = fmt.Fprintln(stderr, "error:", err)
+		if errors.Is(err, flag.ErrHelp) {
+			return 0
+		}
 		return 1
 	}
 

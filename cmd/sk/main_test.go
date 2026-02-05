@@ -66,6 +66,18 @@ func TestMain_InvalidArgs(t *testing.T) {
 	}
 }
 
+func TestMain_HelpFlag(t *testing.T) {
+	var stdout, stderr bytes.Buffer
+	code := run([]string{"-help"}, &stdout, &stderr)
+
+	if code != 0 {
+		t.Errorf("expected exit code 0, got %d", code)
+	}
+	if !strings.Contains(stderr.String(), "Usage: sk") {
+		t.Error("expected usage output")
+	}
+}
+
 func TestMain_FileNotFound(t *testing.T) {
 	var stdout, stderr bytes.Buffer
 	code := run([]string{"/nonexistent/file.jsonnet"}, &stdout, &stderr)
