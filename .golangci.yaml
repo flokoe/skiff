@@ -6,6 +6,7 @@ linters:
   enable:
     - gosec
     - revive
+    - modernize
 
 formatters:
   enable:
